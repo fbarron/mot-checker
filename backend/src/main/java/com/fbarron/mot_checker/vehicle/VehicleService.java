@@ -1,5 +1,7 @@
 package com.fbarron.mot_checker.vehicle;
 
+import com.fbarron.mot_checker.dvsa.DvsaClient;
+import com.fbarron.mot_checker.dvsa.DvsaVehicle;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -9,6 +11,13 @@ import java.util.Optional;
 
 @Service
 public class VehicleService {
+
+    private final DvsaClient dvsaClient;
+
+    public VehicleService(DvsaClient dvsaClient) {
+        this.dvsaClient = dvsaClient;
+    }
+
     public Optional<Vehicle> findByRegistration(String registration) {
         String reg = registration.toUpperCase(Locale.ROOT).replace(" ", "");
 
@@ -58,6 +67,10 @@ public class VehicleService {
 
             return Optional.of(vehicle);
         }
-        return Optional.empty();
+        Optional<DvsaVehicle> found = dvsaClient.findVehicle(reg);
+        if (found.isEmpty()){
+            return Optional.empty();
+        }
+        return Optional.of(found.get().toVehicle()); // Turns Dvsa format to mine
     }
 }
