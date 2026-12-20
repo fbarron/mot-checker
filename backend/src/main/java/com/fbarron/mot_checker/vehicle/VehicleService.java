@@ -13,11 +13,48 @@ public class VehicleService {
         String reg = registration.toUpperCase(Locale.ROOT).replace(" ", "");
 
         if (reg.equals("DEMO123")) {
-            MotTest passed = new MotTest(LocalDate.of(2025, 3, 14), "PASSED", 84000, List.of());
+            MotTest passed = new MotTest(
+                    LocalDate.of(2025, 3, 14),   // completedDate
+                    "PASSED",                    // result
+                    84000,                       // odometer
+                    "MI",                        // odometerUnit
+                    "READ",                      // odometerResultType
+                    LocalDate.of(2026, 3, 13),   // expiryDate: a year - 1 day
+                    "123456789012",              // motTestNumber
+                    "DEMO123",                   // registrationAtTimeOfTest
+                    List.of(new Defect("ADVISORY", "Nearside rear tyre worn close to legal limit", false))
+            );
 
-            MotTest failed = new MotTest(LocalDate.of(2024, 3, 10), "FAILED", 72500, List.of("Bald tyres", "Corrosion"));
+            MotTest failed = new MotTest(
+                    LocalDate.of(2024, 3, 10),
+                    "FAILED",
+                    72500,
+                    "MI",
+                    "READ",
+                    null,                        // a FAILED test = no new expiry date
+                    "210987654321",
+                    "DEMO123",
+                    List.of(
+                            new Defect("MAJOR", "Nearside front tyre tread depth below requirements", false),
+                            new Defect("DANGEROUS", "Offside front brake pipe excessively corroded", true),
+                            new Defect("MINOR", "Rear registration plate lamp inoperative", false)
+                    )
+            );
 
-            Vehicle vehicle = new Vehicle("DEMO123", "FORD", "FOCUS", "BLUE", "PETROL", List.of(passed, failed));
+            Vehicle vehicle = new Vehicle(
+                    "DEMO123",                   // registration
+                    "FORD",                      // make
+                    "FOCUS",                     // model
+                    "BLUE",                      // colour
+                    "PETROL",                    // fuelType
+                    1596,                        // engineSizeCc
+                    LocalDate.of(2018, 6, 1),    // firstUsedDate
+                    LocalDate.of(2018, 6, 1),    // registrationDate
+                    LocalDate.of(2018, 5, 15),   // manufactureDate
+                    null,                        // motTestDueDate
+                    "No",                        // hasOutstandingRecall
+                    List.of(passed, failed)      // motTests
+            );
 
             return Optional.of(vehicle);
         }
